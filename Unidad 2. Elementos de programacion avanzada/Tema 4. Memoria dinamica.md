@@ -1,220 +1,298 @@
 # 1. Espacio de memoria virtual
-Todo proceso tiene asociado un espacio en memoria virtual gestionado por el sistema oeprativo en cooperacion con hardware especifico de la CPU (concretamente la unidad de manejo de memoria, memory management unit, (MMU)
-La arquitectura x86-64 define un espacio vitual con directiones de 64 bits, de los cuales las implementaciones actuales habilitan solo los 48 bits menos significativos para direccionamiento.
-Esto implica un espacio maximo de 256 TiB (2^48 bytes.) de espacio virtual. En comparacion con los 4 GiB (2^32 bytes) de la arquitectura x86, de un maximo terico de 16EiB (2^64 bytes.)
 
-La figura 1 muestra la estructura simplificada del espacio de memoria asigando a un proceso en una plataforma de 64 bits, dividio en area de proposito definido.
+Todo proceso tiene asociado un espacio de memoria virtual, gestionado por el sistema operativo en colaboración con hardware específico de la CPU, concretamente la unidad de gestión de memoria (*Memory Management Unit*, MMU).
 
-![alt text](image.png)
+La arquitectura x86-64 define un espacio de direcciones virtuales de 64 bits. Sin embargo, las implementaciones actuales habilitan únicamente los 48 bits menos significativos para el direccionamiento.
 
-- .text: contiene instrucciones ejecutables
-- .data: contiene variables estaticas inicializadas
-- . bss variables estaticas sin inicializar 
-- free store: area de memoria libre. Su tamaño varia en tiempo de ejecución en función del uso de '''new''' y ´´´delete´´´.
-- Memory mapping: Region de memoria intermedia que contiene el codigo y los datos de de las bibliotecas compatidas entre procesos.
-- User stack: empleada para la ejecución de funciones.Su tamaño varia de forma dinamica a lo largo de la ejecución del programa. Lo hace segun el esquema LIFO. 
-- kernel: el nucleo del sistema operativo. Es decir, la parte del OS que siempre reside en memoria. Responsable de facilitar el acceso seguro al hardware de la computadora.
+Esto permite disponer de un espacio máximo de 256 TiB (\(2^{48}\) bytes), frente a los 4 GiB (\(2^{32}\) bytes) de la arquitectura x86 de 32 bits. El máximo teórico de un espacio de direcciones de 64 bits sería de 16 EiB (\(2^{64}\) bytes).
+
+La figura 1 muestra una estructura simplificada del espacio de memoria virtual asignado a un proceso en una plataforma de 64 bits, dividido en áreas con distintas funciones.
+
+![Estructura del espacio de memoria virtual](image.png)
+
+- **`.text`:** contiene las instrucciones ejecutables del programa.
+- **`.data`:** contiene las variables estáticas inicializadas.
+- **`.bss`:** contiene las variables estáticas no inicializadas.
+- **Free store:** área de memoria dinámica. Su uso varía durante la ejecución en función de las operaciones `new` y `delete`.
+- **Memory mapping:** región de memoria que contiene el código y los datos de las bibliotecas compartidas entre procesos.
+- **User stack:** se utiliza durante la ejecución de las funciones. Su tamaño varía dinámicamente a lo largo de la ejecución del programa y sigue el esquema LIFO.
+- **Kernel:** núcleo del sistema operativo. Es la parte del sistema que permanece residente en memoria y se encarga, entre otras funciones, de facilitar el acceso seguro al hardware.
 
 # 2. Paginación
-El espacio de memoria vitual se divide es diferentes paginas virtuales. La memoria fisica se divide en marcos de pagina de igual tamaño.
-El sistema operativo transfiere las paginas del priceso a los marcos de pagina libres en memoria princial segun sea necesario. Siguiendo un control en la asignación de las direcciones de memoria fisica.
-De esta forma multiples procesos, muchos de los cuales son mas extensos que la propia memoria fisica pueden de esta forma ejecutarse simultaneamente.
 
-El proceso de paginación simplifica la gestión de la memoria. Por ejemplo, el sistema puede alojar bloques contiguos de memoria virtual en bloques desperdigados aleatoriamente en la memoria principal.
-El sistema operativo puede tambien direccionr multiples procesos a las mismas pagians de memoria fisica con el fin de permisit la compartición de bibliotecas y el nucleo del sistema.
+El espacio de memoria virtual se divide en páginas. Por su parte, la memoria física se divide en marcos de página del mismo tamaño.
 
-![alt text](image-1.png)
+El sistema operativo asigna las páginas de los procesos a los marcos libres de la memoria principal según sea necesario, manteniendo el control de la correspondencia entre las direcciones virtuales y físicas.
 
-# 3. Pila del usuario (user stack)
-En un procesador x86-64, el registro %rsp (stack pointer) referencia en todo momento a la cabecera de la pila del usuario. Para alojar/desalojar memoria en la misma basta con aumentar/disminuir el valor de la misma.
+De esta forma, pueden ejecutarse simultáneamente múltiples procesos, incluso cuando sus necesidades de memoria superan la capacidad de la memoria física disponible.
 
-La llamada a una función introduce por lo general un nuevo marco de pila en la pila del usuario, disminuyendo el valor del registro %rsp. Supongamos que una funcion f() invoca a otra función g(). En primer lugar se introduce en el marco de f() la direccion de retorno donde el programa debe continuar su ejecución tras finalizar g(). Se crea entonces un nuevo marco de pila para g(), donde se almacenan copias de los valores contenidos en los registros no volatiles que vayan a emplearse, los arargumentos y las variables locales que no puedan contenerse directamente en los registros Y/o los argumentos para las fucniones invocadas posteriormente por g(). Al finalizar la ejecución de g(), el puntero de pila sera incrementado hasta su valor original.S
+La paginación simplifica la gestión de la memoria. Por ejemplo, permite alojar bloques contiguos de memoria virtual en bloques dispersos de la memoria principal.
 
-![alt text](image-2.png)
+Además, el sistema operativo puede hacer que varios procesos utilicen las mismas páginas físicas para compartir bibliotecas y partes del núcleo del sistema.
 
-Con caracter general, el puntero de pila permanece estatico a lo largo del cuerpo de una función. Lo que permite su suo como referencia para recorrer la pila en combinación conmetadatos geenrados por el compilador y almacenados en el ejecutable. En contraste con la arquitectura x86, pues no es necesaria la utilización del marco %ebp (frame pointer) para referenciar el fondo de la pila.
+![Esquema de paginación](image-1.png)
 
-El modo de empelo de funcioamiento de la pila, que sigue el esquema LIFO es determinista. La reutilización constante de la ila tiende a mantenerla activa en la memoria cache de la CPU, por lo que el acceso a sus datos es eficiente.
+# 3. Pila del usuario (*user stack*)
 
-## 4.1 Errores comunes en la gestion de la pila de usuario.
-Existen dos errores comunes de software en la gestión de la pila.
-- Si el uso de memoria sobrepasa el tamaño maximo permitido para la pila (stack overflow) se producira una violación de acceso (segmentation fault). Lo que conduciria a una interrupción del proceso. Esto puede ocurrir al agotar los recursos de la pila por almacenar en ella variables de gran tamaño o durante el uso de algoritmos recursivos profundos.
+En un procesador x86-64, el registro `%rsp` (*stack pointer*) apunta en todo momento a la parte superior de la pila del usuario. Para reservar o liberar espacio en ella, basta con incrementar o decrementar el valor del registro.
 
-- Sobreescribir un array mas alla de su cota superior puede corromper la pila. Esta situación es evitable si se hace una de las tecnicas de programación propias de C++. Por ejemplo empleando la plantilla std::array<> y su función miembro at() con control de acceso.
+La llamada a una función suele introducir un nuevo marco de pila (*stack frame*), haciendo que el valor de `%rsp` disminuya. Supongamos que una función `f()` invoca a otra función `g()`.
 
-# 5. Punteros
-Un puntero es una variable que almacena la dirección en memoria de otro objeto. Por ello, el espacio ocupado en memoria por un puntero coincide con el numero de bytes necesario para especificar una dirección de memoria (4 bytes en x86, 8 bytes en x86-64). La sintaxis para la definición de un puntero es:
-```c++
+En primer lugar, se almacena la dirección de retorno, que indica dónde debe continuar la ejecución del programa cuando finalice `g()`. A continuación, se crea un nuevo marco de pila para `g()`. En él se almacenan, entre otros datos, las copias de los registros no volátiles que vayan a utilizarse, los argumentos y las variables locales que no puedan mantenerse directamente en registros, así como los argumentos necesarios para las funciones que invoque `g()`.
+
+Cuando `g()` finaliza, el puntero de pila recupera su valor anterior.
+
+![Esquema de la pila del usuario](image-2.png)
+
+En general, el puntero de pila permanece estable durante el cuerpo de una función. Esto permite utilizarlo como referencia para acceder a los datos de la pila, junto con los metadatos generados por el compilador y almacenados en el ejecutable.
+
+A diferencia de lo que sucede en la arquitectura x86, en x86-64 no es necesario utilizar el registro `%ebp` (*frame pointer*) para referenciar la base del marco de pila.
+
+El funcionamiento de la pila sigue un esquema LIFO (*Last In, First Out*) y es determinista. Además, su reutilización frecuente favorece que permanezca activa en la memoria caché de la CPU, lo que permite acceder a sus datos de forma eficiente.
+
+## 3.1. Errores comunes en la gestión de la pila del usuario
+
+Existen dos errores habituales relacionados con la gestión de la pila:
+
+- **Desbordamiento de pila (*stack overflow*):** si el uso de memoria supera el tamaño máximo permitido para la pila, puede producirse una violación de acceso (*segmentation fault*) y finalizar el proceso. Esto puede ocurrir al almacenar variables de gran tamaño en la pila o al ejecutar algoritmos con una recursividad demasiado profunda.
+- **Escritura fuera de los límites de un array:** acceder a posiciones que superan los límites del array puede corromper la pila. Para evitar este problema, pueden utilizarse herramientas de C++ como `std::array` y su método `at()`, que comprueba los límites de acceso.
+
+# 4. Punteros
+
+Un puntero es una variable que almacena la dirección de memoria de otro objeto. Por tanto, el espacio que ocupa un puntero depende del tamaño de las direcciones de memoria: 4 bytes en x86 y 8 bytes en x86-64.
+
+La sintaxis para declarar un puntero es la siguiente:
+
+```cpp
 int n = 0;
 int* p = &n;
 ```
-p es un puentero de tipo int*, es decir un puntero a un objeto de tipo entero. ```&n``` permite acceder a la direccion de n en memoria.
-Para acceder al objeto referenciado por un puntero se usa ```*```.
 
-El valor de del objeto tambien puede ser modificado a traves del puntero.
-*p = 1 //anten n = 0, ahora n = 1
+`p` es un puntero de tipo `int*`, es decir, apunta a un objeto de tipo entero. El operador `&` permite obtener la dirección de memoria de `n`.
 
-La variable q es un punetero a un entero constante. 
-```
-int const* q = &n
+Para acceder al objeto apuntado se utiliza el operador de desreferenciación `*`. También es posible modificar el valor del objeto a través del puntero:
+
+```cpp
+*p = 1; // Antes, n = 0; ahora, n = 1
 ```
 
-# 6. Punteros - Estructuras de datos
+También podemos declarar un puntero a un entero constante:
 
- Consideremos un puntero que apunte a una estructura o clase.
+```cpp
+int const* q = &n;
+```
 
-´´´
+En este caso, no se puede modificar el valor de `n` a través de `q`.
+
+# 5. Punteros y estructuras de datos
+
+Consideremos un puntero que apunta a una estructura o clase:
+
+```cpp
 struct Student {
     std::string name;
     double grade_1, grade_2, grade_3;
-    double average() const { 
-        return (grade_1 + grade_2 + grade_3)/3.0; 
+
+    double average() const {
+        return (grade_1 + grade_2 + grade_3) / 3.0;
     }
 };
 
-Student s{"James Kerry",6.0,8.0,9.5};
+Student s{"James Kerry", 6.0, 8.0, 9.5};
 Student* p = &s;
-´´´
-Para acceder aun miembro cualquiera de la estructura se haria de la siguiente forma:
-```
-(*p).grade_2 = 8.5;
-(*p).average()
-```
-La sintaxis anterior se puede simplificar con el operador fleca (->)
-```
-p->.grade = 8.5;
-p->.average();
 ```
 
-# 7. Puntero nulo
-Un puntero sin asignar no referencia a un objeto valido por lo que su desreferencia causara un comportamiento indefinido del proceso (undifined behavior)
+Para acceder a un miembro de la estructura a través del puntero, podemos utilizar la siguiente sintaxis:
+
+```cpp
+(*p).grade_2 = 8.5;
+(*p).average();
 ```
-int* p; //puntero no inicializado
-std::cout << *p; //undefined behavior
+
+Esta sintaxis puede simplificarse mediante el operador flecha (`->`):
+
+```cpp
+p->grade_2 = 8.5;
+p->average();
 ```
-Puede indicarse que un puntero no apunta a un objeto valido.
+
+# 6. Puntero nulo
+
+Un puntero no inicializado no referencia a ningún objeto válido. Desreferenciarlo provoca un comportamiento indefinido (*undefined behavior*):
+
+```cpp
+int* p; // Puntero no inicializado
+std::cout << *p; // Comportamiento indefinido
 ```
+
+Para indicar explícitamente que un puntero no apunta a ningún objeto, podemos inicializarlo con `nullptr`:
+
+```cpp
 int* p = nullptr;
 ```
 
-# 8. Memoria libre
-C++ permite la asignación dinamica de meoria en el sector libre (free store). En contraste con el lojamiento de variables locales en la pial de usuario. El tiempo de vida de los objetvos alojados dinamicamente no se encuentra limitado al ambito en el que fueron creados. 
+# 7. Memoria libre
 
-Al emplear ```* p = new X{/* arguments */};```
-El codigo generado por el compilador es equivalente a:
-```c++
+C++ permite asignar memoria dinámica en el área denominada *free store*. A diferencia de las variables locales, que normalmente se almacenan en la pila del usuario, la vida útil de los objetos alojados dinámicamente no está limitada al ámbito en el que se crean.
+
+Al utilizar una expresión como:
+
+```cpp
+X* p = new X{/* argumentos */};
+```
+
+El código generado por el compilador es conceptualmente equivalente a:
+
+```cpp
 X* p;
 {
-// alojamos sizeof(X) bytes en el free store
-// (se lanza std::bad_alloc si se produce un fallo en el alojamiento):
-void* loc = operator new(sizeof(X)); //
-//(A)
-try {
-// construimos el objeto X en el espacio reservado:
-::new(loc) X{/* argumentos */}; //
-//(B)
-p = static_cast<X*>(loc); // asignamos el puntero si la
-construcción tiene éxito
-}
-catch (...) { // si se lanza una excepción durante la construcción...
-operator delete(loc); // liberamos la memoria reservada
-//(C)
-throw; // y relanzamos la excepción
-//(D)
-}
+    // Reservamos sizeof(X) bytes en el free store.
+    // Se lanza std::bad_alloc si falla la reserva.
+    void* loc = operator new(sizeof(X)); // (A)
+
+    try {
+        // Construimos el objeto X en el espacio reservado.
+        ::new(loc) X{/* argumentos */}; // (B)
+
+        // Asignamos el puntero si la construcción tiene éxito.
+        p = static_cast<X*>(loc);
+    }
+    catch (...) {
+        // Si se produce una excepción durante la construcción,
+        // liberamos la memoria reservada.
+        operator delete(loc); // (C)
+        throw; // (D)
+    }
 }
 ```
-Se invoca operator new para asignar un bloque de como minimo sizeof(X) bytesde extensión (A). Si no existe suficiente espacio en memoria se notifica el error mediante una excepción de tipo std::bad_alloc. Si la operacion tiene exito, la operación retorna un puntero no nulo al bloque de memoria. En dicha dirección se construye el objeto de tipo X (B). Si la operación falla se libera el espacio en memoria.
 
-De forma analoga ```X* p = new X[n];```
-Aloja una matriz unidimensional de n objetos en la memoria libre. El codigo equivale a:
-```c++
+Se invoca `operator new` para reservar un bloque de memoria de, al menos, `sizeof(X)` bytes (A). Si no hay suficiente memoria disponible, se lanza una excepción de tipo `std::bad_alloc`.
+
+Si la reserva tiene éxito, se construye un objeto de tipo `X` en la dirección obtenida (B). Si la construcción falla, se libera la memoria reservada (C) y se vuelve a lanzar la excepción (D).
+
+De forma análoga, la expresión:
+
+```cpp
+X* p = new X[n];
+```
+
+reserva memoria para una matriz unidimensional de `n` objetos en el *free store*. Su funcionamiento es conceptualmente equivalente a:
+
+```cpp
 X* p;
 {
-auto loc = static_cast<X*>(operator new[](n*sizeof(X)));
-auto i = std::size_t{};
-try {
-for (; i < n; ++i)
-::new(static_cast<X*>(loc + i)) X{}; // (A)
-p = loc;
-}
-catch (...) {
-for (auto j = std::size_t{}; j < i; ++j)
-(loc + j)->~X(); // (B)
-operator delete[](loc); // (C)
-throw; // (D)
-}
+    auto loc = static_cast<X*>(operator new[](n * sizeof(X)));
+    auto i = std::size_t{};
+
+    try {
+        for (; i < n; ++i)
+            ::new(static_cast<X*>(loc + i)) X{}; // (A)
+
+        p = loc;
+    }
+    catch (...) {
+        for (auto j = std::size_t{}; j < i; ++j)
+            (loc + j)->~X(); // (B)
+
+        operator delete[](loc); // (C)
+        throw; // (D)
+    }
 }
 ```
-Si ocurre una excepció durante la construcción de una de los objetos de la matriz unidimensional (A), todos los objetos construidos satisfactoriamente con anterioridad serian destruidos (B). Despues se liberaria la memoria asignada para la matriz (C) y se remitiria la expectión (D).
 
-[!note]
-Al usar ```X* p = new X[n];``` con una clase X definida por el usuario, los n objetos son inicializados por detecto mediante el constructor de la clase ```X::X()```. De ser un tipo primitivo lo elementos no son inicializados por defecto, salvo que se indique de la siguiente forma ```int* p = new int[n]{}```.
+Si se produce una excepción durante la construcción de uno de los objetos de la matriz (A), se destruyen todos los objetos que se habían construido correctamente con anterioridad (B). Después, se libera la memoria reservada para la matriz (C) y se vuelve a lanzar la excepción (D).
 
-# 9. Expresiones delete
+> [!note]
+> Al utilizar `X* p = new X[n];` con una clase `X` definida por el usuario, los `n` objetos se inicializan mediante el constructor por defecto de `X` (`X::X()`).
+>
+> En cambio, los tipos primitivos no se inicializan automáticamente con esta expresión. Para inicializarlos a cero, puede utilizarse `int* p = new int[n]{}`.
 
-La variables de retorno de una expresión ```new``` es un puntero al tipo de objeto construido. Dicho puntero es una variable local, por ello su duración de almacenamiento finaliza al concluir el ambito en que fue definida. Esto no ocurre con el objeto referenciado, que seguira almacenado en memoria libre hasta ser destruido explicitamente mediante la expresión ```delete```. Esto puede dar lugar a fugas de memoria.
+# 8. Expresiones `delete`
 
-![alt text](image-3.png)
+Una expresión `new` devuelve un puntero al objeto construido. El puntero puede ser una variable local, por lo que su tiempo de vida termina al salir del ámbito en el que se declaró. Sin embargo, el objeto al que apunta continúa alojado en la memoria libre hasta que se destruye explícitamente mediante `delete`.
 
-```
+Si se pierde el acceso al objeto sin liberarlo, se produce una fuga de memoria (*memory leak*).
+
+![Ejemplo de fuga de memoria](image-3.png)
+
+```cpp
 {
-X* p = new X;
+    X* p = new X;
 }
-// el puntero ya no existe pero el objeto en memoria al que referenciaba si lo hace y ya no es accesible.
-
+// El puntero deja de existir, pero el objeto al que apuntaba
+// sigue en memoria y ya no es accesible.
 ```
-Estas fugas de memoria deben se evitadas haciendo uso de tecnicas modernas de programación como punteros inteligentes
-```c++
+
+Para evitar las fugas de memoria, es recomendable utilizar técnicas modernas de C++, como los punteros inteligentes. Cuando se utilizan punteros ordinarios, es necesario liberar explícitamente la memoria:
+
+```cpp
 X* p = new X;
 // ...
 delete p;
 ```
-Equivale a:
-```c++
+
+La expresión anterior equivale conceptualmente a:
+
+```cpp
 X* p = new X;
-if (p != nullptr){
-    p->~X(); //se llama al destructor de X
-    operator delete(p); // se desaloja el espacio en memoria
+
+if (p != nullptr) {
+    p->~X();              // Se invoca el destructor de X.
+    operator delete(p);  // Se libera la memoria reservada.
 }
 ```
-Si el puntero es no nulo, se invoca el destructor de la clase para el objeto y se libera la memoria ocupada por este.
 
-# 10. Fragmentación de la memoria libre
-En la mayoria de los compiladores de C++, el alojamiento dinamico de memoria en el espacio de memoria libre (mediante new y delete), esta implementado alrededor de las funciones malloc() y free(), propias de C. Por cada nueva petición de lamacenamiento, el sistema debe realizar una busqueda de un bloque en memoria sin utilizar de un tamaño igual o superior al solicitado. Si no existe espacio suficiente se produce una excepción std::bad_alloc.
+Si el puntero no es nulo, se invoca el destructor del objeto y se libera la memoria que ocupa.
 
-El modo en que la memoria libre se fragmenta tras el uso de expresiones new/delete y los problemas que esto conlleva.
-Existe un bloque de 12 KiB. Al comienzo esta vacio. Despues es alojado por tres objetos de 4 KiB. El espacio del primer y ultimo objeto son liberados. De forma que un objeto de 8 KiB no podria ser alojado pese a existir memoria suficiente.
+# 9. Fragmentación de la memoria libre
 
-El correcto diseño de la aplicación es critico para la mitigación de la fragmentación de la memoria virtual. 
+En muchos entornos de C++, la asignación dinámica de memoria mediante `new` y `delete` se implementa utilizando mecanismos relacionados con las funciones `malloc()` y `free()` de C.
 
-# 11. Aritmetica de punteros.
-Una expresión de tipo new devuelve un puntero al objeto alojado en memoria libre.
-```c++
-Student* p = new Student{"Guillermo", 5,5,5};
+Por cada solicitud de memoria, el gestor debe buscar un bloque libre de tamaño igual o superior al solicitado. Si no puede satisfacer la petición, se produce una excepción `std::bad_alloc`.
+
+La fragmentación aparece cuando los bloques libres de memoria quedan separados por bloques que siguen ocupados. Esto puede impedir que se atienda una solicitud de memoria aunque la suma del espacio libre sea suficiente.
+
+Por ejemplo, supongamos que disponemos de un bloque de 12 KiB inicialmente vacío. Se alojan en él tres objetos de 4 KiB y, posteriormente, se liberan el primero y el último. Aunque quedan 8 KiB libres en total, están separados por el objeto que continúa ocupando el bloque central. Por tanto, no sería posible alojar un objeto que necesitase un bloque contiguo de 8 KiB.
+
+Un diseño adecuado de la aplicación es importante para reducir la fragmentación de la memoria.
+
+# 10. Aritmética de punteros
+
+Una expresión `new` devuelve un puntero al objeto alojado en la memoria libre:
+
+```cpp
+Student* p = new Student{"Guillermo", 5, 5, 5};
 ```
-El puntero p alojado en la pila apunta a un objeto de itpo Student alojado en memoria libre.
-Es posible crear una matriz unidimensional de objetos de tipo Student, ubicados en bloques consecutivos de memoria libre a traves de la expresión new[]:
-```c++
+
+El puntero `p`, almacenado normalmente en la pila, apunta a un objeto de tipo `Student` alojado en la memoria libre.
+
+También es posible crear una matriz unidimensional de objetos `Student` en posiciones consecutivas de memoria mediante la expresión `new[]`:
+
+```cpp
 Student* p = new Student[100];
 ```
-Cada uno de los objetos anteriores en la matriz es inicializado por defecto mediante el constructos por defecto de la estructura Student. El puntero p referencia el primer objeto de la matriz, mientras el puntero p+i representa el elemento i-esimo de la matriz.
 
-![alt text](image-4.png)
+Cada objeto de la matriz se inicializa mediante el constructor por defecto de `Student`. El puntero `p` referencia el primer elemento, mientras que `p + i` apunta al elemento situado en la posición `i`.
 
-[!note]
-La modificación de un atributo del quinto elemento seria: 
-```c++
-(*(p+4)).grade_1 = 5;
-(p+4)->.grade_1 = 5; \\Equivalente
-```
-Atendiendo a que la dirección en p es el inicio de la matriz puede emplearse la indexación habitual
-```c++
-p[4].grade_1 = 5;
-```
+![Aritmética de punteros](image-4.png)
 
-# 12. Resumen
+> [!note]
+> Para modificar un atributo del quinto elemento, podemos utilizar la aritmética de punteros:
+>
+> ```cpp
+> (*(p + 4)).grade_1 = 5;
+> (p + 4)->grade_1 = 5; // Equivalente
+> ```
+>
+> Como `p` apunta al inicio de la matriz, también podemos utilizar la indexación habitual:
+>
+> ```cpp
+> p[4].grade_1 = 5;
+> ```
 
-Se ha analizado la estructura tipica del espacio de memoria virtual asignado a cualquier proceso. Concretamente:
-- User stack: empleada para la ejecución de funciones y el almacenamient de sus variables locales. Su tamaño varia dinamicamente a lo largo de la ejecución. Sigue el esquema LIFO.
-- Memoria libre (free store): memoria de gran tamaño. Su tamaño varia en tiempo de ejecución por el uso de expresiones new y delete. Se emplea para almecenar objetos pesados en memoria y/o estructuras de datos que cambian dinamicamente de tamaño durante la ejecución.
+# 11. Resumen
+
+En este tema se ha analizado la estructura típica del espacio de memoria virtual asignado a un proceso. En particular, se han estudiado dos áreas:
+
+- **Pila del usuario (*user stack*):** se utiliza durante la ejecución de las funciones y para almacenar sus variables locales. Su tamaño varía dinámicamente durante la ejecución y sigue el esquema LIFO.
+- **Memoria libre (*free store*):** se utiliza para alojar objetos cuya vida útil debe gestionarse dinámicamente y estructuras de datos cuyo tamaño puede variar durante la ejecución. Su uso depende de las operaciones `new` y `delete`.
