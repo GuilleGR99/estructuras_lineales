@@ -1,10 +1,10 @@
 # 1. Clases y modificadores de acceso
 
-El concepto central de la programación orientada a objetos es el de la clase, que actúa como unidad básica de encapsulamiento. Es un prototipo que modela los atributos y las operaciones que pueden realizarse sobre cualquier instancia de la misma.
+El concepto central de la programación orientada a objetos es la clase, que actúa como unidad básica de encapsulamiento. Una clase es un prototipo que define los atributos y las operaciones que pueden realizarse sobre sus instancias.
 
-Los modificadores de acceso `public` y `private` definen el grado de protección de sus miembros. Las funciones miembro públicas forman parte de la interfaz pública de la clase, esto es, las operaciones que un usuario puede realizar sobre una clase.
+Los modificadores de acceso `public` y `private` determinan el nivel de protección de los miembros de una clase. Las funciones miembro públicas forman parte de su interfaz pública y definen las operaciones que el usuario puede realizar sobre sus objetos.
 
-En contra, los miembros privados, atributos o funciones, solo pueden ser accedidos desde el interior de la clase y por sus funciones/clases amigas.
+Por el contrario, los miembros privados, ya sean atributos o funciones, solo pueden utilizarse desde el interior de la clase y desde sus funciones o clases amigas.
 
 ```cpp
 class Complex {
@@ -22,15 +22,15 @@ public:
 ```
 
 > [!note]
-> Es buena práctica el finalizar los nombres de los atributos privados de una clase con un guión bajo, con el fin de distinguirlos de otras variables locales.
+> Es una buena práctica terminar los nombres de los atributos privados de una clase con un guion bajo, para distinguirlos de otras variables locales.
 
 # 2. Constructor de la clase
 
-Se crea una instancia de tipo `Complex` inicializando los atributos privados `re_` e `im_`, ambos de tipo `double`. La asignación se realiza a través de una lista de inicialización `re_{re}, im_{im}`. Como no hay operaciones de inicialización adicionales, el cuerpo del constructor está vacío.
+El constructor crea una instancia de tipo `Complex` e inicializa sus atributos privados `re_` e `im_`, ambos de tipo `double`. La inicialización se realiza mediante la lista `re_{re}, im_{im}`. Como no es necesario realizar ninguna operación adicional, el cuerpo del constructor está vacío.
 
 # 3. Interfaz pública
 
-Los atributos internos definen la estructura interna de una clase. El grado de acceso a los atributos internos se decide a través de la interfaz pública. Es posible la creación de métodos para el acceso y modificación de atributos privados.
+Los atributos privados definen la estructura interna de una clase. El acceso a ellos se controla mediante la interfaz pública, que puede incluir métodos para consultar y modificar sus valores.
 
 ```cpp
 #include <cmath>
@@ -57,16 +57,18 @@ public:
 
 # 4. Especificador `const`
 
-Los métodos declarados constantes a través de `const` no pueden modificar los objetos para los que son invocados. No pueden alterar los atributos no estáticos de la clase ni llamar a otros métodos no constantes. En el ejemplo, los métodos `real()` e `imag()` están sobrecargados mediante el especificador `const`, por ello:
+Los métodos declarados con el especificador `const` no pueden modificar el objeto sobre el que se invocan. En particular, no pueden modificar sus atributos no estáticos ni llamar a otros métodos que no sean constantes.
 
-- **Versiones constantes:** pueden ser invocadas por objetos constantes.
-- **Versiones no constantes:** pueden ser invocadas por objetos no constantes. En este caso, se devuelven referencias a objetos no constantes, permitiendo operaciones de lectura y sobrescritura.
+En el ejemplo, los métodos `real()` e `imag()` están sobrecargados: existen una versión constante y otra no constante.
 
-Los métodos constantes pueden ser invocados por objetos constantes y no constantes.
+- **Versiones constantes:** pueden invocarse sobre objetos constantes y no constantes. Devuelven referencias constantes, por lo que permiten consultar los valores, pero no modificarlos.
+- **Versiones no constantes:** solo pueden invocarse sobre objetos no constantes. Devuelven referencias no constantes, por lo que permiten consultar y modificar los valores.
 
-## 5. Clases genéricas
+Los demás métodos constantes, como `norm()`, `arg()` y `conj()`, pueden invocarse tanto sobre objetos constantes como no constantes.
 
-La clase anterior está diseñada para que el tipo de dato de los parámetros sea `double`. Una aproximación más correcta es diseñar esta clase como una plantilla de clase en la que el tipo de dato de los parámetros depende del usuario: `float`, `double` o `long double`.
+# 5. Clases genéricas
+
+La clase anterior utiliza `double` como tipo de dato para representar las partes real e imaginaria. Una solución más flexible consiste en definirla como una plantilla de clase, de modo que el usuario pueda elegir el tipo de dato: `float`, `double` o `long double`.
 
 ```cpp
 #include <cmath>
@@ -97,9 +99,9 @@ public:
 };
 ```
 
-## 6. Sobrecarga de operadores
+# 6. Sobrecarga de operadores
 
-La sobrecarga de operadores permite las operaciones entre miembros de una misma clase.
+La sobrecarga de operadores permite definir cómo se comportan los operadores habituales cuando se utilizan con objetos de una clase. En este caso, se implementan los operadores de asignación compuesta `+=`, `-=` y `*=` para operar con otros números complejos o con escalares del tipo `T`.
 
 ```cpp
 template<typename T>
@@ -116,7 +118,7 @@ public:
 
     Complex& operator+=(T const& t)
     {
-        re_ += t; // im_ permanence sin modificar
+        re_ += t; // im_ permanece sin modificar
         return *this;
     }
 
@@ -150,9 +152,9 @@ public:
 };
 ```
 
-El resultado de las operaciones devuelve una referencia al propio objeto asignado con el fin de garantizar la asociatividad de izquierda a derecha de los operadores.
+Estos operadores devuelven una referencia al propio objeto modificado. De este modo, se pueden encadenar operaciones y se mantiene la asociatividad de izquierda a derecha. Por ejemplo, `a += b += c` equivale a `a += (b += c)`.
 
-La siguiente implementación permite las operaciones entre escalares e instancias de la clase `Complex`.
+La siguiente implementación define el operador `+` como una función externa a la clase. Así se permiten operaciones entre dos números complejos y entre números complejos y escalares, independientemente de cuál sea el operando izquierdo.
 
 ```cpp
 template<typename T> class Complex { /* previous code */ };
