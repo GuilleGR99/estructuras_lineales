@@ -8,7 +8,7 @@ Esto permite disponer de un espacio máximo de 256 TiB (\(2^{48}\) bytes), frent
 
 La figura 1 muestra una estructura simplificada del espacio de memoria virtual asignado a un proceso en una plataforma de 64 bits, dividido en áreas con distintas funciones.
 
-![Estructura del espacio de memoria virtual](image.png)
+![Estructura del espacio de memoria virtual](/img/espacio_memoria_virtual.png)
 
 - **`.text`:** contiene las instrucciones ejecutables del programa.
 - **`.data`:** contiene las variables estáticas inicializadas.
@@ -30,7 +30,7 @@ La paginación simplifica la gestión de la memoria. Por ejemplo, permite alojar
 
 Además, el sistema operativo puede hacer que varios procesos utilicen las mismas páginas físicas para compartir bibliotecas y partes del núcleo del sistema.
 
-![Esquema de paginación](image-1.png)
+![Esquema de paginación](./img/esquema_paginacion.png)
 
 # 3. Pila del usuario (*user stack*)
 
@@ -42,7 +42,7 @@ En primer lugar, se almacena la dirección de retorno, que indica dónde debe co
 
 Cuando `g()` finaliza, el puntero de pila recupera su valor anterior.
 
-![Esquema de la pila del usuario](image-2.png)
+![Esquema de la pila del usuario](./img/esquema_pila_usuario.png)
 
 En general, el puntero de pila permanece estable durante el cuerpo de una función. Esto permite utilizarlo como referencia para acceder a los datos de la pila, junto con los metadatos generados por el compilador y almacenados en el ejecutable.
 
@@ -213,7 +213,7 @@ Una expresión `new` devuelve un puntero al objeto construido. El puntero puede 
 
 Si se pierde el acceso al objeto sin liberarlo, se produce una fuga de memoria (*memory leak*).
 
-![Ejemplo de fuga de memoria](image-3.png)
+![Ejemplo de fuga de memoria](/img/fuga_memoria.png)
 
 ```cpp
 {
@@ -274,7 +274,7 @@ Student* p = new Student[100];
 
 Cada objeto de la matriz se inicializa mediante el constructor por defecto de `Student`. El puntero `p` referencia el primer elemento, mientras que `p + i` apunta al elemento situado en la posición `i`.
 
-![Aritmética de punteros](image-4.png)
+![Aritmética de punteros](/img/aritmetica_punteros.png)
 
 > [!note]
 > Para modificar un atributo del quinto elemento, podemos utilizar la aritmética de punteros:

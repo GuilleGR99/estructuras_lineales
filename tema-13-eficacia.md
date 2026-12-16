@@ -1,58 +1,68 @@
-# 13. Eficacia
+# Tema 13. Eficacia
 
-## 2. Propiedades de los algoritmos
+## 13.1. Propiedades de los algoritmos
 
-La complejidad de un algoritmo es una medida teórica que indica el comportamiento
-del algoritmo conforme crece el tamaño de datos de la entrada. Este orden de
-complejidad resulta crucial a la hora de programar códigos eficientes
+La complejidad de un algoritmo es una medida teórica que describe cómo varía el consumo de recursos del algoritmo a medida que aumenta el tamaño de los datos de entrada. Este análisis resulta fundamental a la hora de desarrollar programas eficientes.
 
-En este tema hemos presentado una breve introducción al análisis de algoritmos.
-Llamamos complejidad o eficiencia de un algoritmo a la cantidad de recursos
-informáticos que necesita el programa para ejecutarse, ya sean espaciales (memoria)
-o temporales (sobre los que hemos centrado nuestra atención)
+La complejidad o eficiencia de un algoritmo hace referencia a la cantidad de recursos informáticos que necesita para ejecutarse. Estos recursos pueden ser espaciales (memoria) o temporales (tiempo de ejecución). En este tema centraremos nuestra atención principalmente en la complejidad temporal.
 
-El estudio de la eficiencia del algoritmo permite medir el coste
-de los algoritmos y poder escoger la solución óptima de acuerdo a nuestras necesidades
+El estudio de la eficiencia permite estimar el coste de los algoritmos y escoger la solución más adecuada según nuestras necesidades.
 
-Un algoritmo debe cumplir:
-1. Proporcionar de forma clara el número y tipo de datos de entrada, así como sus
-rangos de valores permitidos.
-2. Declarar sin ambigüedad el objetivo del algoritmo, así como el tipo de dato
-retornado si lo hubiese.
-3. Obviamente, el algoritmo debe requerir un número finito de pasos para finalizar
-su ejecución, estando prohibido que entre en un bucle sin fin.
+Un algoritmo debe cumplir las siguientes condiciones:
 
-## 3. Eficiencia
-La eficiencia, puede especificarse en base al tiempo necesario de
-ejecución del algoritmo en función del número de datos con los que opera el algoritmo.
-Denotaremos como T(n) al tiempo de ejecución de un algoritmo para un tamaño de
-entrada n.
+1. Proporcionar de forma clara el número y el tipo de datos de entrada, así como sus rangos de valores permitidos.
+2. Declarar sin ambigüedad el objetivo del algoritmo y el tipo de dato retornado, si lo hubiese.
+3. Requerir un número finito de pasos para finalizar su ejecución; no debe entrar en un bucle infinito.
 
-## 4. Peor caso, mejor caso y caso medio
-videntemente, la naturaleza de la entrada resulta crucial en la determinación del
-tiempo T(n). Debemos distinguir:
-- Mejor caso, en el que se realiza el menor número de operaciones posible.
-- Peor caso, en el que se realiza el mayor número de operaciones posible.
-- Caso medio, en el que se calcula el tiempo medio de ejecución sobre todas las
-posibles ejecuciones para un mismo tamaño de entrada n. 
+## 13.2. Eficiencia
 
-## 6. Notación O-grande
-Caso medio, en el que se calcula el tiempo medio de ejecución sobre todas las
-posibles ejecuciones para un mismo tamaño de entrada n. 
+La eficiencia temporal puede especificarse en función del tiempo necesario para ejecutar un algoritmo según el tamaño de los datos de entrada.
 
-## 7.Propiedades de la notación O-grande
-Pueden deducirse las siguientes propiedades simples a raíz de la definición de notación
-asintótica:
-1. 𝑐 · 𝑂൫𝑓(𝑛)൯ = 𝑂(𝑓(𝑛)) para cualquier constante 𝑐.
-2. 𝑂൫𝑓(𝑛)൯ + 𝑂(𝑔(𝑛)) = 𝑂(𝑓(𝑛) + 𝑔(𝑛)).
-3. 𝑂൫𝑓(𝑛)൯ · 𝑂(𝑔(𝑛)) = 𝑂(𝑓(𝑛) · 𝑔(𝑛)).
-De forma general, dada una función 𝒇(𝒏), podemos establecer su notación O-grande
-sin más que convertir los coeficientes de sus diversos términos a uno y eliminar todos
-los términos de la expresión excepto el dominante,
-Los algoritmos con complejidad polinómica o menor se denominan tratables (o
-algoritmos P), mientras que aquellos de complejidad superior se dicen intratables
-(NP)
-![alt text](image-10.png)
+Denotaremos como \(T(n)\) el tiempo de ejecución de un algoritmo para un tamaño de entrada \(n\).
 
-## 8. Ejemplo calculo de O
-![alt text](image-11.png)
+## 13.3. Peor caso, mejor caso y caso medio
+
+La naturaleza de los datos de entrada puede influir en el tiempo de ejecución \(T(n)\). Por ello, debemos distinguir:
+
+- **Mejor caso:** situación en la que el algoritmo realiza el menor número de operaciones posible para un tamaño de entrada determinado.
+- **Peor caso:** situación en la que realiza el mayor número de operaciones posible para un tamaño de entrada determinado.
+- **Caso medio:** coste esperado del algoritmo, calculado considerando las posibles entradas de un mismo tamaño y una distribución de probabilidad sobre ellas.
+
+## 13.4. Notación O-grande
+
+La notación O-grande permite expresar una cota asintótica superior del crecimiento de una función, como el tiempo de ejecución \(T(n)\), cuando aumenta el tamaño de la entrada.
+
+Se dice que \(f(n)\) pertenece a \(O(g(n))\) si existen constantes positivas \(c\) y \(n_0\) tales que:
+
+\[
+0 \leq f(n) \leq c \cdot g(n)
+\qquad \text{para todo } n \geq n_0.
+\]
+
+Esta notación permite describir el crecimiento de una función ignorando los factores constantes y los términos de menor orden.
+
+## 13.5. Propiedades de la notación O-grande
+
+A partir de la definición de notación asintótica, pueden deducirse las siguientes propiedades:
+
+1. \(c \cdot O(f(n)) = O(f(n))\), para cualquier constante positiva \(c\).
+2. \(O(f(n)) + O(g(n)) = O(f(n) + g(n))\).
+3. \(O(f(n)) \cdot O(g(n)) = O(f(n) \cdot g(n))\).
+
+De forma general, para determinar la notación O-grande de una función polinómica, podemos ignorar los coeficientes constantes y los términos de menor orden, conservando el término dominante.
+
+Por ejemplo:
+
+\[
+T(n) = 3n^2 + 5n + 7 \in O(n^2).
+\]
+
+Los problemas que pueden resolverse mediante algoritmos deterministas en tiempo polinómico pertenecen a la clase **P**. La clase **NP** contiene los problemas cuya solución puede verificarse en tiempo polinómico (equivalentemente, los problemas decidibles en tiempo polinómico por una máquina de Turing no determinista).
+
+No debe confundirse pertenecer a NP con ser intratable: no se sabe si \(P = NP\), y no todos los problemas de NP son necesariamente intratables.
+
+![Clases de complejidad](image-10.png)
+
+## 13.6. Ejemplo de cálculo de O-grande
+
+![Ejemplo de cálculo de O-grande](image-11.png)

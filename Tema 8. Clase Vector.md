@@ -33,9 +33,7 @@ La clase estándar `std::vector<>` almacena sus elementos de manera secuencial, 
 
 En las siguientes imágenes se compara el uso de memoria al emplear un vector o una lista.
 
-![Representación de un vector](image-1.png)
-
-![Representación de una lista](image-2.png)
+![Representación de un vector](./img/vector_memoria.png)
 
 ## 8.3. Estructura interna del vector
 
@@ -47,7 +45,7 @@ La implementación utiliza tres punteros:
 - `space_` señala a la primera posición libre que puede ocupar una llamada a `pushBack()`.
 - `last_` señala a la posición posterior al espacio reservado para el vector, marcando el límite de su capacidad.
 
-![Estructura interna del vector](image-3.png)
+![Estructura interna del vector](/img/image-3.png)
 
 ```cpp
 template<typename T> // El tipo T debe poder construirse por defecto.
