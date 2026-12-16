@@ -1,208 +1,234 @@
-# Tema 8. Clase Vector
+# Tema 8. Clase `Vector`
 
-el funcionamiento del método principal del vector, de nombre ```push back```, el cual introduce una copia de un elemento proporcionado como
-argumento al fondo del vector, incrementando su tamaño en una unidad
+En este tema analizaremos el funcionamiento del método principal del vector, denominado `pushBack()`, que introduce una copia de un elemento proporcionado como argumento al final del vector, incrementando su tamaño en una unidad.
 
-## 8.1 Presentación
+## 8.1. Presentación
 
-La estructura estándar std::vector<> se considera el contenedor dinámico por defecto
-en el lenguaje C++. Esta representa una matriz unidimensional alojada en memoria
-libre, cuyo tamaño puede aumentar o disminuir a conveniencia durante el tiempo de
-ejecución de un programa
+La estructura estándar `std::vector<>` se considera el contenedor dinámico por defecto del lenguaje C++. Representa una matriz unidimensional alojada en memoria dinámica, cuyo tamaño puede aumentar o disminuir durante la ejecución de un programa.
 
-> Esta característica contrasta vivamente con la plantilla Dynarray<>, que
-no permite modificar el número de elementos de la matriz una vez
-establecido
->
->
-> 
+> Esta característica contrasta con la plantilla `Dynarray<>`, que no permite modificar el número de elementos de la matriz una vez establecido.
 
-El hecho fundamental de que todos los elementos almacenados en el vector ocupen
-bloques contiguos de memoria convierte a esta estructura en especialmente eficiente
+El hecho fundamental de que todos los elementos almacenados en el vector ocupen posiciones contiguas de memoria convierte a esta estructura en especialmente eficiente para determinados patrones de acceso.
 
 ## 8.2. Localidad
-- Localidad espacial: Una vez se referencia una determinada dirección en memoria, es altamente probable que en breve se referencie una dirección próxima.
-- Localidad temporal: Una vez se referencia una determinada dirección en memoria, es altamente probable que esta sea referenciada nuevamente en el futuro
 
-una computadora hace uso de una jerarquía de memorias caché con el fin de reducir el tiempo de acceso a los datos residentes en memoria.
+Podemos distinguir dos tipos de localidad:
 
-![alt text](image.png)
+- **Localidad espacial:** una vez que se referencia una determinada dirección de memoria, es muy probable que en breve se referencie otra dirección próxima.
+- **Localidad temporal:** una vez que se referencia una determinada dirección de memoria, es muy probable que vuelva a referenciarse en el futuro.
 
-la caché de nivel k almacena copias de datos y/o instrucciones
-contenidas en el nivel inmediatamente inferior k + 1. En particular, la caché de nivel
-k es de extensión más reducida, pero de acceso más rápido, que el nivel k + 1. A modo
-de ejemplo, la latencia de la memoria caché L1 es típicamente de un ciclo, mientras
-que la del nivel L2 es de diez ciclos.
+Los ordenadores utilizan una jerarquía de memorias caché con el fin de reducir el tiempo de acceso a los datos almacenados en memoria.
 
-La memoria contenida en el nivel k + 1 se lee y se copia en el nivel inmediatamente
-superior k en bloques de tamaño fijo
-Así, cuando se requiere el uso de un objeto localizado en el nivel k + 1, este se busca
-primeramente en el nivel superior k. De hallarse en este, la lectura puede realizarse
-directamente desde el nivel k (cache hit). En
-caso contrario (cache miss), el bloque que contenga al objeto en el nivel k + 1 deberá
-copiarse enteramente en el nivel k.
+![Jerarquía de memoria caché](image.png)
 
-Cuanto mayor es la localidad de la aplicación, más eficiente es, al reducirse el número de copias de bloques que debamos realizar desde un nivel
-al inmediatamente superior. 
-La clase estándar std::vector<> almacena sus elementos de manera secuencial (en direcciones
-contiguas de memoria), por ello, cache-friendly. 
-En la imagen inferior, se indica el uso de memoria según se emplee un vector o una lista.
+La caché de nivel \(k\) almacena copias de datos y/o instrucciones contenidas en el nivel inmediatamente inferior \(k+1\). En particular, la caché de nivel \(k\) tiene menor capacidad, pero ofrece un acceso más rápido que el nivel \(k+1\). A modo de ejemplo, la latencia de la memoria caché L1 puede ser de unos pocos ciclos, mientras que la de L2 suele ser mayor.
 
-![alt text](image-1.png)
+Los datos del nivel \(k+1\) se leen y se copian en el nivel inmediatamente superior \(k\) en bloques de tamaño fijo.
 
-![alt text](image-2.png)
+Así, cuando se requiere un objeto localizado en el nivel \(k+1\), primero se busca en el nivel superior \(k\). Si se encuentra en este nivel, la lectura puede realizarse directamente desde él (*cache hit*). En caso contrario (*cache miss*), el bloque que contiene al objeto en el nivel \(k+1\) debe copiarse en el nivel \(k\).
+
+Cuanto mayor sea la localidad de una aplicación, más eficiente será el aprovechamiento de la jerarquía de memoria, al reducirse los accesos a niveles inferiores.
+
+La clase estándar `std::vector<>` almacena sus elementos de manera secuencial, en direcciones contiguas de memoria. Por ello, suele ofrecer un buen comportamiento respecto a la localidad espacial y resulta *cache-friendly*.
+
+En las siguientes imágenes se compara el uso de memoria al emplear un vector o una lista.
+
+![Representación de un vector](image-1.png)
+
+![Representación de una lista](image-2.png)
 
 ## 8.3. Estructura interna del vector
-Este contiene una serie de elementos almacenados en bloques contiguos de memoria, seguidos de un segmento adicional de memoria reservada donde poder introducir nuevos objetos. El puntero v_ señala al primer elemento almacenado en el vector, space_
-señala al primer hueco libre que ocupar mediante una llamada a pushBack() y last_ señala a un hipotético elemento posterior al espacio reservado para el vector, marcando el fin de su capacidad.
 
-![alt text](image-3.png)
+El vector contiene una serie de elementos almacenados en bloques contiguos de memoria, seguidos de un segmento adicional de memoria reservada en el que se pueden introducir nuevos elementos.
 
-```c++
-template<typename T> // el tipo T debe poder construirse por defecto
+La implementación utiliza tres punteros:
+
+- `v_` señala al primer elemento almacenado en el vector.
+- `space_` señala a la primera posición libre que puede ocupar una llamada a `pushBack()`.
+- `last_` señala a la posición posterior al espacio reservado para el vector, marcando el límite de su capacidad.
+
+![Estructura interna del vector](image-3.png)
+
+```cpp
+template<typename T> // El tipo T debe poder construirse por defecto.
 class Vector {
-    T* v_, // inicio de la secuencia de elementos contenidos en el vector
-    * space_, // fin de la secuencia, inicio del espacio extra
-    * last_; // fin de la capacidad asignada para el vector
-    public:
-        Vector() // genera un vector vacío
-        : v_{new T[0]}, space_{v_}, last_{v_} { }
-        ~Vector() { delete[] v_; } // destruye la matriz apuntada por v_
-// resto de la interfaz pública...
+    T* v_,       // Inicio de la secuencia de elementos.
+    * space_,    // Fin de la secuencia e inicio del espacio libre.
+    * last_;     // Fin de la capacidad reservada para el vector.
+
+public:
+    Vector() // Genera un vector vacío.
+        : v_{new T[0]}, space_{v_}, last_{v_}
+    { }
+
+    ~Vector() { delete[] v_; }
+
+    // Resto de la interfaz pública...
 };
 ```
 
-## 8.4. Funcion pushBack()
-pushBack(), de signatura void pushBack(T const& val) permite insertar elementos al fondo del vector.
+## 8.4. Función `pushBack()`
 
--Si el vector tiene un hueco libre donde introducir al nuevo elemento, es decir, si los punteros space_ y last_ no referencian la misma dirección en memoria, realizaremos una copia del argumento val en la posición indicada por space_ e incrementaremos dicho puntero en una unidad.
-- si los punteros space_ y last_ coincidiesen, debemos contemplar
-dos posibilidades:
-    - El vector se encuentra inicialmente vacío, siendo esta la primera vez que
-    realizamos una operación pushBack. En tal caso, reservaremos espacio, no ya
-    para un único elemento, sino para dos (el introducido con la operación pushBack recién invocada y uno futuro)
-    - El vector contiene elementos, pero se ha agotado su capacidad actual. En tal
-    caso, reservaremos un nuevo bloque de memoria libre cuya capacidad doble el
-    tamaño actual del vector. Procederemos entonces a copiar el contenido de la
-    matriz original en la nueva matriz para, una vez finalizado este proceso,
-    destruir a la primera. Finalmente, reasignaremos convenientemente los
-    punteros v_, space_ y last_ para que referencien las direcciones apropiadas en
-    la nueva matriz e introduciremos la copia del argumento val en la posición
-    señalada por space_.
+`pushBack()`, cuya signatura es `void pushBack(T const& val)`, permite insertar elementos al final del vector.
 
-## 8.5. Implementacion completa
+- **Si el vector tiene una posición libre**, es decir, si los punteros `space_` y `last_` no apuntan a la misma dirección de memoria, se realiza una copia del argumento `val` en la posición indicada por `space_` y se incrementa dicho puntero en una unidad.
 
-```c++
+- **Si los punteros `space_` y `last_` coinciden**, debemos contemplar dos posibilidades:
+
+    - **El vector está inicialmente vacío:** es la primera vez que realizamos una operación `pushBack()`. En tal caso, reservaremos espacio para dos elementos: el que se introduce mediante la operación actual y otro que podrá introducirse posteriormente.
+
+    - **El vector contiene elementos, pero ha agotado su capacidad actual:** reservaremos un nuevo bloque de memoria dinámica cuya capacidad sea el doble de la capacidad anterior. A continuación, copiaremos el contenido de la matriz original en la nueva matriz. Una vez finalizada la copia y preparado el nuevo elemento, liberaremos la matriz original.
+
+      Finalmente, reasignaremos convenientemente los punteros `v_`, `space_` y `last_` para que apunten a las posiciones correspondientes de la nueva matriz.
+
+## 8.5. Implementación completa
+
+```cpp
 template<typename T>
 class Vector {
-T* v_,
-* space_,
-* last_;
-void checkRange(std::size_t i)
-{
-if (i >= size())
-throw std::out_of_range{"Out of range index"};
-}
+    T* v_,
+    * space_,
+    * last_;
+
+    void checkRange(std::size_t i) const
+    {
+        if (i >= size())
+            throw std::out_of_range{"Out of range index"};
+    }
+
 public:
-//-------------------------------------------------------------------
---------
-// definiciones de tipos:
-using value_type = T;
-using reference = T&;
-using const_reference = T const&;
-using iterator = T*;
-using const_iterator = T const*;
-using size_type = std::size_t;
-//-------------------------------------------------------------------
---------
-// construcción/copia/destrucción:
-Vector() // create an empty vector
-: v_{new T[0]}, space_{v_}, last_{v_} { }
-Vector(std::size_t size, value_type const& val)
-: v_{new T[size]}, space_{v_ + size}, last_{space_}
-{
-try {
-for (std::size_t i = 0; i < size; ++i)
-v_[i] = val; // equivalente a: *(v_ + i) = val;
-}
-catch (...) {
-delete[] v_;
-throw;
-}
-}
-Vector(Vector<T> const& other) // constructor copia
-: v_{new T[other.size()]}, space_{v_ + other.size()},
-last_{space_}
-{
-try {
-for (std::size_t i = 0; i < other.size(); ++i)
-v_[i] = other[i];
-}
-catch (...) {
-delete[] v_;
-throw;
-}
-}
-Vector<T>& operator=(Vector<T> const& other) // operador de
-asignación copia (copy-and-swap)
-{
-Vector<T> tmp{other};
-std::swap(v_,tmp.v_);
-std::swap(space_,tmp.space_);
-std::swap(last_,tmp.last_);
-return *this;
-} // el vector original (almacenado en tmp) es destruido
-automáticamente en este punto
-~Vector() { delete[] v_; }
-//-------------------------------------------------------------------
---------
-// modificadores:
-void pushBack(T const& val) // con garantía fuerte ante excepciones
-{
-if (space_ == last_) {
-std::size_t sz = size(),
-cp = (sz == 0)? 2 : 2*sz;
-T* newBlock = new T[cp];
-try {
-for (std::size_t i = 0; i < sz; ++i)
-newBlock[i] = v_[i];
-}
-catch (...) {
-    delete[] newBlock;
-throw;
-}
-delete[] v_;
-v_ = newBlock;
-space_ = newBlock + sz;
-last_ = newBlock + cp;
-}
-*space_ = val;
-++space_;
-}
-void popBack() // eliminación del elemento al fondo del vector (debe
-existir al menos uno)
-{
---space_;
-*space_ = T{};
-}
-//-------------------------------------------------------------------
---------
-// capacidad:
-size_type size() const { return space_ - v_; }
-size_type capacity() const { return last_ - v_; }
-bool empty() const { return v_ == space_; }
-//-------------------------------------------------------------------
---------
-// acceso:
-reference operator[](size_type i) { return v_[i]; }
-const_reference operator[](size_type i) const { return v_[i]; }
-reference at(size_type i) { checkRange(i); return v_[i];
-}
-const_reference at(size_type i) const { checkRange(i); return v_[i];
-}
-iterator begin() { return v_; }
-const_iterator begin() const { return v_; }
-iterator end() { return space_; }
-const_iterator end() const { return space_; }
+    // Definiciones de tipos:
+    using value_type = T;
+    using reference = T&;
+    using const_reference = T const&;
+    using iterator = T*;
+    using const_iterator = T const*;
+    using size_type = std::size_t;
+
+    //-------------------------------------------------------------------
+    // Construcción, copia y destrucción:
+
+    Vector() // Crea un vector vacío.
+        : v_{new T[0]}, space_{v_}, last_{v_}
+    { }
+
+    Vector(std::size_t size, value_type const& val)
+        : v_{new T[size]},
+          space_{v_ + size},
+          last_{space_}
+    {
+        try {
+            for (std::size_t i = 0; i < size; ++i)
+                v_[i] = val;
+        }
+        catch (...) {
+            delete[] v_;
+            throw;
+        }
+    }
+
+    Vector(Vector<T> const& other) // Constructor de copia.
+        : v_{new T[other.size()]},
+          space_{v_ + other.size()},
+          last_{space_}
+    {
+        try {
+            for (std::size_t i = 0; i < other.size(); ++i)
+                v_[i] = other[i];
+        }
+        catch (...) {
+            delete[] v_;
+            throw;
+        }
+    }
+
+    Vector<T>& operator=(Vector<T> const& other)
+    {
+        // Operador de asignación de copia (copy-and-swap).
+        Vector<T> tmp{other};
+
+        std::swap(v_, tmp.v_);
+        std::swap(space_, tmp.space_);
+        std::swap(last_, tmp.last_);
+
+        return *this;
+    }
+    // El vector original, almacenado ahora en tmp, se destruye
+    // automáticamente al finalizar la función.
+
+    ~Vector() { delete[] v_; }
+
+    //-------------------------------------------------------------------
+    // Modificadores:
+
+    void pushBack(T const& val)
+    {
+        if (space_ == last_) {
+            std::size_t sz = size(),
+                        cp = (sz == 0) ? 2 : 2 * sz;
+
+            T* newBlock = new T[cp];
+
+            try {
+                for (std::size_t i = 0; i < sz; ++i)
+                    newBlock[i] = v_[i];
+
+                newBlock[sz] = val;
+            }
+            catch (...) {
+                delete[] newBlock;
+                throw;
+            }
+
+            delete[] v_;
+
+            v_ = newBlock;
+            space_ = newBlock + sz;
+            last_ = newBlock + cp;
+        }
+        else {
+            *space_ = val;
+        }
+
+        ++space_;
+    }
+
+    void popBack()
+    {
+        // Debe existir al menos un elemento.
+        *(space_ - 1) = T{};
+        --space_;
+    }
+
+    //-------------------------------------------------------------------
+    // Capacidad:
+
+    size_type size() const { return space_ - v_; }
+    size_type capacity() const { return last_ - v_; }
+    bool empty() const { return v_ == space_; }
+
+    //-------------------------------------------------------------------
+    // Acceso:
+
+    reference operator[](size_type i) { return v_[i]; }
+    const_reference operator[](size_type i) const { return v_[i]; }
+
+    reference at(size_type i)
+    {
+        checkRange(i);
+        return v_[i];
+    }
+
+    const_reference at(size_type i) const
+    {
+        checkRange(i);
+        return v_[i];
+    }
+
+    iterator begin() { return v_; }
+    const_iterator begin() const { return v_; }
+
+    iterator end() { return space_; }
+    const_iterator end() const { return space_; }
 };
 ```
