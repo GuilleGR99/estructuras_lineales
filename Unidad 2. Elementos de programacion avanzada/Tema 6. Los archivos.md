@@ -1,58 +1,99 @@
 # Tema 6. Los archivos
 
-## 6.2. Los archivos
-Un archivo es un conjunto de información del mismo tipo tratado como una unidad de almacenamiento y organizado de forma estructurada para la
-recuperación de un dato individual. 
-Los programas de ordenador normalmente trabajan con datos almacenados en la memoria principal. Trabajar con la memoria principal es muy eficiente en tiempo de acceso, pero tiene el inconveniente de que es volátil y limitada. Por ello, almacenan su
-información en dispositivos de almacenamiento.
-Estos dispositivos disponen de una gran capacidad de almacenamiento y son gestionados directamente por
-el sistema operativo.
-Ventajas:
-- Permite trabajar con un volumen mayor de datos.
-- Los datos no se pierden al terminar el programa.
-- Los datos pueden compartirse entre distintas aplicacione
-Inconvenientes:
+## 6.1. Los archivos
+
+Un archivo es una unidad de almacenamiento que permite guardar información de forma permanente y organizada para facilitar su recuperación y procesamiento.
+
+Los programas de ordenador normalmente trabajan con datos almacenados en la memoria principal. Trabajar con ella es muy eficiente en términos de tiempo de acceso, pero tiene el inconveniente de que es volátil y limitada. Por ello, los programas almacenan su información en dispositivos de almacenamiento secundario.
+
+Estos dispositivos disponen de una gran capacidad de almacenamiento y son gestionados por el sistema operativo.
+
+**Ventajas:**
+- Permiten trabajar con un volumen mayor de datos.
+- Los datos no se pierden al finalizar el programa.
+- Los datos pueden compartirse entre distintas aplicaciones.
+
+**Inconvenientes:**
 - La manipulación de los datos es más compleja.
-- Los accesos a disco son bastante más lentos que los accesos a memoria.
-Dependiendo de su contenido, podemos distinguir
-dos tipos:
-- Archivos de texto. Almacenan la información en modo texto; guardan los
-caracteres ascii.
-- Archivos binarios. La información se guarda en binario.
-Dependiendo de su modo de acceso, los archivos se clasifican en:
-- Archivos secuenciales: Los datos se almacenan de manera consecutiva, es decir, para acceder al
-dato n antes hay que pasar por los n-1 datos anteriores. Los archivos de texto son de acceso secuencial.
-- Archivos de acceso aleatorio: Se puede acceder a un dato concreto sin necesidad de pasar por todos los
-anteriores.
+- Los accesos a los dispositivos de almacenamiento suelen ser bastante más lentos que los accesos a memoria principal.
 
-## 6.3. Trabajar con archivos
+Dependiendo de su contenido, podemos distinguir dos tipos de archivos:
 
-## 6.4. El manejo de archivos en C++
-C++ ve a un archivo como un stream. Todos los
-archivos terminan con un marcador especial llamado fin de archivo.
-Se emplea la libreria ```fstream```. Declarar una variable de tipo flujo de datos adecuada ```fstream idarchivo // declara un archivo para entrada y/o salida```. Abrir el flujo de datos ```idarchivo.open(nombredelarchivofisico, modo [,modo]);```
-el destructor de la clase fstream se
-encuentra diseñado de forma que la función close() sea invocada automáticamente
-cuando el objeto abandona el ámbito donde fue declarado.
+- **Archivos de texto:** almacenan la información como una secuencia de caracteres, utilizando una codificación determinada, como ASCII o UTF-8.
+- **Archivos binarios:** almacenan la información como una secuencia de bytes, sin interpretarla necesariamente como texto.
 
-## 6.8. Los archivos binarios
-Dependendiendo del contenido de los ficheros podemos diferencciar entre archivos de texto y archivos binarios.
+Dependiendo de su modo de acceso, podemos distinguir entre:
 
-- Archivos de texto: almacenan la info en caracteres ASCII. Su acceso es siempre secuencial.
-    - Ventajas:
-        - se pueeden editar con editores de texto
-        - es mas facil compatir info entre programas
-    - Inconvenientes:
-        - su manipulación es mas complicada
+- **Archivos de acceso secuencial:** los datos se procesan siguiendo su orden de almacenamiento. Para llegar a un dato, normalmente es necesario recorrer los anteriores.
+- **Archivos de acceso aleatorio:** permiten acceder a una posición concreta sin necesidad de recorrer previamente todo el contenido.
 
-- Archivos binarios: guardan información en binario. Puede ser de acceso secuencial o directo
-    - Ventajas: 
-        - su manejo es mas sencillo, ya que puede accederse a grupos de bytes mas complejos de una sola vez
-    - Inconvenientes:
-        - No se pueden editar desde fuera
+El modo de acceso no depende exclusivamente de que el archivo sea de texto o binario.
 
-## 6.9. Resumen
+## 6.2. Trabajar con archivos
 
-Un archivo es una secuencia de bits. Guardan la información con la que nuestro programa puede trabajar de manera permanente. 
-La metodologia es la siguiente, se crean objetos fstream y a continuación se abren con el método open. Después de comprobar que el archivo se ha abierto correctamente, realizamos el proceso de
-lectura, comprobando con cada lectura que no hemos alcanzado el final del archivo (eof) o escritura. Una vez procesado el archivo, lo cerraremos de forma explícita con el método close o permitiremos que el destructor de la clase se encargue.
+## 6.3. El manejo de archivos en C++
+
+C++ permite trabajar con archivos mediante flujos de datos (*streams*). La biblioteca estándar proporciona las clases necesarias para realizar operaciones de lectura y escritura.
+
+Se emplea la biblioteca `fstream`, que proporciona tres clases principales:
+
+- `ifstream`: permite abrir archivos para lectura.
+- `ofstream`: permite abrir archivos para escritura.
+- `fstream`: permite abrir archivos tanto para lectura como para escritura.
+
+Para declarar una variable de tipo flujo de datos:
+
+```cpp
+fstream idarchivo; // Declara un flujo para entrada y salida.
+```
+
+A continuación, se abre el archivo mediante el método `open`:
+
+```cpp
+idarchivo.open(nombredelarchivofisico, modo);
+```
+
+El parámetro `modo` determina cómo se abre el archivo. Algunos de los modos disponibles son:
+
+- `ios::in`: apertura para lectura.
+- `ios::out`: apertura para escritura.
+- `ios::app`: añade los datos al final del archivo.
+- `ios::binary`: apertura en modo binario.
+- `ios::trunc`: elimina el contenido existente al abrir el archivo.
+
+Es importante comprobar que el archivo se ha abierto correctamente antes de realizar operaciones sobre él.
+
+Los flujos de archivos disponen de un método `close()` para cerrar explícitamente el archivo. Además, el destructor de las clases de flujo cierra automáticamente el archivo cuando el objeto abandona el ámbito en el que fue declarado.
+
+## 6.4. Los archivos binarios
+
+Dependiendo de cómo se interprete su contenido, podemos distinguir entre archivos de texto y archivos binarios.
+
+- **Archivos de texto:** almacenan la información mediante caracteres codificados.
+    - **Ventajas:**
+        - Se pueden editar con editores de texto.
+        - Facilitan el intercambio de información entre programas y plataformas.
+        - Su contenido suele ser más fácil de inspeccionar.
+    - **Inconvenientes:**
+        - Pueden ocupar más espacio que una representación binaria equivalente.
+        - Es necesario interpretar y convertir los datos durante su lectura y escritura.
+
+- **Archivos binarios:** almacenan la información como una secuencia de bytes.
+    - **Ventajas:**
+        - Permiten almacenar datos en representaciones compactas.
+        - Facilitan la lectura y escritura directa de bloques de bytes.
+    - **Inconvenientes:**
+        - Su contenido no suele ser legible directamente por una persona.
+        - Es necesario conocer el formato utilizado para interpretar correctamente los datos.
+
+Tanto los archivos de texto como los binarios pueden utilizarse mediante acceso secuencial o aleatorio, aunque las operaciones de posicionamiento pueden tener restricciones específicas en los archivos de texto.
+
+## 6.5. Resumen
+
+Un archivo es una secuencia de bytes que permite almacenar información de forma permanente para que los programas puedan recuperarla y procesarla.
+
+En C++, se utilizan flujos de datos (*streams*) para trabajar con archivos. Se crean objetos de las clases `ifstream`, `ofstream` o `fstream` y, a continuación, se abren mediante el método `open`.
+
+Antes de realizar operaciones de lectura o escritura, debe comprobarse que el archivo se ha abierto correctamente. Durante la lectura, se debe comprobar el estado del flujo para detectar errores o el final del archivo.
+
+Una vez procesado el archivo, se puede cerrar explícitamente mediante el método `close()` o permitir que el destructor de la clase se encargue de cerrarlo automáticamente.
