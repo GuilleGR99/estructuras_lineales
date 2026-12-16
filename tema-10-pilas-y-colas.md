@@ -1,79 +1,92 @@
-# 10. Pilas y colas
+# Tema 10. Pilas y colas
 
-## 2. Metodos adicionales para la lista
-La implementacion de pila y cola se basa en lista.
-Se añaden los siguentes metodos a la lista:
+## 10.1. Métodos adicionales para la lista
 
-- front(): da acceso al primer elemento de la lista
-- back(): da acceso al ultimo elemento de la lista
-- pushFront(): inserta un elemento en el frente de la lista.
-- popFront(): elimina el elemento situado en el frente de la lista
+La implementación de las pilas y las colas se basa en una lista.
 
-## 3. Esquema LIFO
-Una pila es una estructura de datos que sigue el esquema LIFO. Es una coleccion en la que solo puede consultarse/eliminarse el ultimo insertado.
-La lista de funciones funciones miembro son:
-- top(): acceder al elemento en la cima de la pila.
-- push(): insertar un elemento en la cima
-- pop(): eliminar el elemento en la cima
+Para ello, se añaden los siguientes métodos a la interfaz pública de la lista:
 
-![alt text](image-9.png)
+- `front()`: permite acceder al primer elemento de la lista.
+- `back()`: permite acceder al último elemento de la lista.
+- `pushFront()`: inserta un elemento al principio de la lista.
+- `popFront()`: elimina el elemento situado al principio de la lista.
 
-## 4. Plantilla Stack<>
-La pila se implementa a partir de una lista restringiendo el acceso a un unico extremo de ella a traves de su interfaz publica.
+## 10.2. Esquema LIFO
 
-´´´c++
+Una pila es una estructura de datos que sigue el esquema LIFO (*Last In, First Out*). Es una colección en la que solo puede consultarse o eliminarse el último elemento insertado.
+
+Su interfaz pública básica proporciona las siguientes operaciones:
+
+- `top()`: permite acceder al elemento situado en la cima de la pila.
+- `push()`: inserta un elemento en la cima.
+- `pop()`: elimina el elemento situado en la cima.
+
+![Esquema LIFO](image-9.png)
+
+## 10.3. Plantilla `Stack<>`
+
+La pila se implementa a partir de una lista, restringiendo el acceso a uno de sus extremos mediante su interfaz pública.
+
+```cpp
 template<typename T>
-class Stack { // estructura de datos LIFO
-List<T> list_;
+class Stack { // Estructura de datos LIFO.
+    List<T> list_;
+
 public:
-Stack() = default;
-// acceso:
-T const& top() const { return list_.front(); } // acceso a la
-cima de la pila
-T& top() { return list_.front(); }
-// modificadores:
-void push(T const& val) { list_.pushFront(val); } // insertar
-elemento en la cima
-void pop() { list_.popFront(); } // eliminar
-elemento en la cima
-// capacidad:
-bool empty() const { return list_.empty(); }
-std::size_t size() const { return list_.size(); }
+    Stack() = default;
+
+    // Acceso:
+    T const& top() const { return list_.front(); }
+    T& top() { return list_.front(); }
+
+    // Modificadores:
+    void push(T const& val) { list_.pushFront(val); }
+    void pop() { list_.popFront(); }
+
+    // Capacidad:
+    bool empty() const { return list_.empty(); }
+    std::size_t size() const { return list_.size(); }
 };
-´´´
-a lista es almacenada como dato miembro privado de la clase. La interfaz pública de la clase da acceso
-a un conjunto restringido de las operaciones permitidas por la lista, permitiendo
-únicamente las operaciones esperadas para una pila
+```
 
-## 5. Esquema FIFO
-Una cola sigue el esquema FIFO. Es una coleccion a la que se insertan elementos por un extremo y se extraen por el contrarion.
-Su interfaz publica basica es:
-- front(): acceder al elemento al frente de la cola
-- back(): acceder al elemento en el fondo
-- push(): insertar un elemento en el fondo
-- pop(): eliminar el elemento en el frente
+La lista se almacena como dato miembro privado de la clase. La interfaz pública de `Stack<>` proporciona acceso únicamente a un conjunto restringido de las operaciones disponibles en la lista, permitiendo las operaciones propias de una pila.
 
-## 6. Plantilla Queue<>
-´´´c++
+## 10.4. Esquema FIFO
+
+Una cola es una estructura de datos que sigue el esquema FIFO (*First In, First Out*). Es una colección en la que los elementos se insertan por un extremo y se extraen por el contrario.
+
+Su interfaz pública básica proporciona las siguientes operaciones:
+
+- `front()`: permite acceder al elemento situado al frente de la cola.
+- `back()`: permite acceder al elemento situado al final de la cola.
+- `push()`: inserta un elemento al final de la cola.
+- `pop()`: elimina el elemento situado al frente de la cola.
+
+## 10.5. Plantilla `Queue<>`
+
+```cpp
 template<typename T>
-class Queue { // estructura de datos FIFO
-List<T> list_;
+class Queue { // Estructura de datos FIFO.
+    List<T> list_;
+
 public:
-Queue() = default;
-// acceso:
-T const& front() const { return list_.front(); } // acceso al
-frente de la cola
-T& front() { return list_.front(); }
-T const& back() const { return list_.back(); } // acceso al
-fondo
-T& back() { return list_.back(); }
-// modificadores:
-void pop() { list_.popFront(); } // eliminar
-primer elemento
-void push(T const& val) { list_.pushBack(val); } // añadir
-al fondo
-// capacidad:
-bool empty() const { return list_.empty(); }
-std::size_t size() const { return list_.size(); }
+    Queue() = default;
+
+    // Acceso:
+    T const& front() const { return list_.front(); }
+    T& front() { return list_.front(); }
+
+    T const& back() const { return list_.back(); }
+    T& back() { return list_.back(); }
+
+    // Modificadores:
+    void pop() { list_.popFront(); }
+    void push(T const& val) { list_.pushBack(val); }
+
+    // Capacidad:
+    bool empty() const { return list_.empty(); }
+    std::size_t size() const { return list_.size(); }
 };
-´´´
+```
+
+La lista se almacena como dato miembro privado de la clase. Al igual que en `Stack<>`, la interfaz pública de `Queue<>` restringe las operaciones disponibles, proporcionando únicamente las propias de una cola.
