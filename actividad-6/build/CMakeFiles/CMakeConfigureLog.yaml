@@ -1,0 +1,168 @@
+
+---
+events:
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/nix/store/8nzx615ilb6c05d46n0i4x1bcgkq8z8d-home-manager-path/share/cmake-4.1/Modules/CMakeDetermineSystem.cmake:12 (find_program)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_UNAME"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "uname"
+    candidate_directories:
+      - "/nix/store/flq8wn4dikbhn2nmqac31zbpv0lkii2w-glib-2.88.1-bin/bin/"
+      - "/nix/store/wp1cshqv98i8abs8rcx91s54igqgll0f-gawk-5.4.0/bin/"
+      - "/nix/store/gn94gpcp5q08x4v6g8mvw8v4r65rcjzk-gnugrep-3.12/bin/"
+      - "/nix/store/kgxafhycw2kybbqih759ykc2043qyi5j-gnused-4.9/bin/"
+      - "/nix/store/9ypz3flqsrl5xl495mm8h645gadjsxi1-coreutils-9.11/bin/"
+      - "/nix/store/91d9n98grpqj93576zl27bd5x0khcsvv-which-2.23/bin/"
+      - "/nix/store/74gap24knhy6dl59xnd7cksag4hns2vc-getconf-glibc-2.42-61/bin/"
+      - "/nix/store/bcnisk3ydfgv26v2gw3zlky24g00yww2-git-2.54.0/bin/"
+      - "/run/wrappers/bin/"
+      - "/home/g/.nix-profile/bin/"
+      - "/nix/profile/bin/"
+      - "/home/g/.local/state/nix/profile/bin/"
+      - "/etc/profiles/per-user/g/bin/"
+      - "/nix/var/nix/profiles/default/bin/"
+      - "/run/current-system/sw/bin/"
+    searched_directories:
+      - "/nix/store/flq8wn4dikbhn2nmqac31zbpv0lkii2w-glib-2.88.1-bin/bin/uname"
+      - "/nix/store/wp1cshqv98i8abs8rcx91s54igqgll0f-gawk-5.4.0/bin/uname"
+      - "/nix/store/gn94gpcp5q08x4v6g8mvw8v4r65rcjzk-gnugrep-3.12/bin/uname"
+      - "/nix/store/kgxafhycw2kybbqih759ykc2043qyi5j-gnused-4.9/bin/uname"
+    found: "/nix/store/9ypz3flqsrl5xl495mm8h645gadjsxi1-coreutils-9.11/bin/uname"
+    search_context:
+      ENV{PATH}:
+        - "/nix/store/flq8wn4dikbhn2nmqac31zbpv0lkii2w-glib-2.88.1-bin/bin"
+        - "/nix/store/wp1cshqv98i8abs8rcx91s54igqgll0f-gawk-5.4.0/bin"
+        - "/nix/store/gn94gpcp5q08x4v6g8mvw8v4r65rcjzk-gnugrep-3.12/bin"
+        - "/nix/store/kgxafhycw2kybbqih759ykc2043qyi5j-gnused-4.9/bin"
+        - "/nix/store/9ypz3flqsrl5xl495mm8h645gadjsxi1-coreutils-9.11/bin"
+        - "/nix/store/91d9n98grpqj93576zl27bd5x0khcsvv-which-2.23/bin"
+        - "/nix/store/74gap24knhy6dl59xnd7cksag4hns2vc-getconf-glibc-2.42-61/bin"
+        - "/nix/store/bcnisk3ydfgv26v2gw3zlky24g00yww2-git-2.54.0/bin"
+        - "/run/wrappers/bin"
+        - "/home/g/.nix-profile/bin"
+        - "/nix/profile/bin"
+        - "/home/g/.local/state/nix/profile/bin"
+        - "/etc/profiles/per-user/g/bin"
+        - "/nix/var/nix/profiles/default/bin"
+        - "/run/current-system/sw/bin"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/nix/store/8nzx615ilb6c05d46n0i4x1bcgkq8z8d-home-manager-path/share/cmake-4.1/Modules/CMakeDetermineSystem.cmake:212 (message)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      The system is: Linux - 6.18.35 - x86_64
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/nix/store/8nzx615ilb6c05d46n0i4x1bcgkq8z8d-home-manager-path/share/cmake-4.1/Modules/CMakeNinjaFindMake.cmake:5 (find_program)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_MAKE_PROGRAM"
+    description: "Program used to build from build.ninja files."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "ninja-build"
+      - "ninja"
+      - "samu"
+    candidate_directories:
+      - "/nix/store/flq8wn4dikbhn2nmqac31zbpv0lkii2w-glib-2.88.1-bin/bin/"
+      - "/nix/store/wp1cshqv98i8abs8rcx91s54igqgll0f-gawk-5.4.0/bin/"
+      - "/nix/store/gn94gpcp5q08x4v6g8mvw8v4r65rcjzk-gnugrep-3.12/bin/"
+      - "/nix/store/kgxafhycw2kybbqih759ykc2043qyi5j-gnused-4.9/bin/"
+      - "/nix/store/9ypz3flqsrl5xl495mm8h645gadjsxi1-coreutils-9.11/bin/"
+      - "/nix/store/91d9n98grpqj93576zl27bd5x0khcsvv-which-2.23/bin/"
+      - "/nix/store/74gap24knhy6dl59xnd7cksag4hns2vc-getconf-glibc-2.42-61/bin/"
+      - "/nix/store/bcnisk3ydfgv26v2gw3zlky24g00yww2-git-2.54.0/bin/"
+      - "/run/wrappers/bin/"
+      - "/home/g/.nix-profile/bin/"
+      - "/nix/profile/bin/"
+      - "/home/g/.local/state/nix/profile/bin/"
+      - "/etc/profiles/per-user/g/bin/"
+      - "/nix/var/nix/profiles/default/bin/"
+      - "/run/current-system/sw/bin/"
+    searched_directories:
+      - "/nix/store/flq8wn4dikbhn2nmqac31zbpv0lkii2w-glib-2.88.1-bin/bin/ninja-build"
+      - "/nix/store/flq8wn4dikbhn2nmqac31zbpv0lkii2w-glib-2.88.1-bin/bin/ninja"
+      - "/nix/store/flq8wn4dikbhn2nmqac31zbpv0lkii2w-glib-2.88.1-bin/bin/samu"
+      - "/nix/store/wp1cshqv98i8abs8rcx91s54igqgll0f-gawk-5.4.0/bin/ninja-build"
+      - "/nix/store/wp1cshqv98i8abs8rcx91s54igqgll0f-gawk-5.4.0/bin/ninja"
+      - "/nix/store/wp1cshqv98i8abs8rcx91s54igqgll0f-gawk-5.4.0/bin/samu"
+      - "/nix/store/gn94gpcp5q08x4v6g8mvw8v4r65rcjzk-gnugrep-3.12/bin/ninja-build"
+      - "/nix/store/gn94gpcp5q08x4v6g8mvw8v4r65rcjzk-gnugrep-3.12/bin/ninja"
+      - "/nix/store/gn94gpcp5q08x4v6g8mvw8v4r65rcjzk-gnugrep-3.12/bin/samu"
+      - "/nix/store/kgxafhycw2kybbqih759ykc2043qyi5j-gnused-4.9/bin/ninja-build"
+      - "/nix/store/kgxafhycw2kybbqih759ykc2043qyi5j-gnused-4.9/bin/ninja"
+      - "/nix/store/kgxafhycw2kybbqih759ykc2043qyi5j-gnused-4.9/bin/samu"
+      - "/nix/store/9ypz3flqsrl5xl495mm8h645gadjsxi1-coreutils-9.11/bin/ninja-build"
+      - "/nix/store/9ypz3flqsrl5xl495mm8h645gadjsxi1-coreutils-9.11/bin/ninja"
+      - "/nix/store/9ypz3flqsrl5xl495mm8h645gadjsxi1-coreutils-9.11/bin/samu"
+      - "/nix/store/91d9n98grpqj93576zl27bd5x0khcsvv-which-2.23/bin/ninja-build"
+      - "/nix/store/91d9n98grpqj93576zl27bd5x0khcsvv-which-2.23/bin/ninja"
+      - "/nix/store/91d9n98grpqj93576zl27bd5x0khcsvv-which-2.23/bin/samu"
+      - "/nix/store/74gap24knhy6dl59xnd7cksag4hns2vc-getconf-glibc-2.42-61/bin/ninja-build"
+      - "/nix/store/74gap24knhy6dl59xnd7cksag4hns2vc-getconf-glibc-2.42-61/bin/ninja"
+      - "/nix/store/74gap24knhy6dl59xnd7cksag4hns2vc-getconf-glibc-2.42-61/bin/samu"
+      - "/nix/store/bcnisk3ydfgv26v2gw3zlky24g00yww2-git-2.54.0/bin/ninja-build"
+      - "/nix/store/bcnisk3ydfgv26v2gw3zlky24g00yww2-git-2.54.0/bin/ninja"
+      - "/nix/store/bcnisk3ydfgv26v2gw3zlky24g00yww2-git-2.54.0/bin/samu"
+      - "/run/wrappers/bin/ninja-build"
+      - "/run/wrappers/bin/ninja"
+      - "/run/wrappers/bin/samu"
+      - "/home/g/.nix-profile/bin/ninja-build"
+      - "/home/g/.nix-profile/bin/ninja"
+      - "/home/g/.nix-profile/bin/samu"
+      - "/nix/profile/bin/ninja-build"
+      - "/nix/profile/bin/ninja"
+      - "/nix/profile/bin/samu"
+      - "/home/g/.local/state/nix/profile/bin/ninja-build"
+      - "/home/g/.local/state/nix/profile/bin/ninja"
+      - "/home/g/.local/state/nix/profile/bin/samu"
+      - "/etc/profiles/per-user/g/bin/ninja-build"
+      - "/etc/profiles/per-user/g/bin/ninja"
+      - "/etc/profiles/per-user/g/bin/samu"
+      - "/nix/var/nix/profiles/default/bin/ninja-build"
+      - "/nix/var/nix/profiles/default/bin/ninja"
+      - "/nix/var/nix/profiles/default/bin/samu"
+      - "/run/current-system/sw/bin/ninja-build"
+      - "/run/current-system/sw/bin/ninja"
+      - "/run/current-system/sw/bin/samu"
+    found: false
+    search_context:
+      ENV{PATH}:
+        - "/nix/store/flq8wn4dikbhn2nmqac31zbpv0lkii2w-glib-2.88.1-bin/bin"
+        - "/nix/store/wp1cshqv98i8abs8rcx91s54igqgll0f-gawk-5.4.0/bin"
+        - "/nix/store/gn94gpcp5q08x4v6g8mvw8v4r65rcjzk-gnugrep-3.12/bin"
+        - "/nix/store/kgxafhycw2kybbqih759ykc2043qyi5j-gnused-4.9/bin"
+        - "/nix/store/9ypz3flqsrl5xl495mm8h645gadjsxi1-coreutils-9.11/bin"
+        - "/nix/store/91d9n98grpqj93576zl27bd5x0khcsvv-which-2.23/bin"
+        - "/nix/store/74gap24knhy6dl59xnd7cksag4hns2vc-getconf-glibc-2.42-61/bin"
+        - "/nix/store/bcnisk3ydfgv26v2gw3zlky24g00yww2-git-2.54.0/bin"
+        - "/run/wrappers/bin"
+        - "/home/g/.nix-profile/bin"
+        - "/nix/profile/bin"
+        - "/home/g/.local/state/nix/profile/bin"
+        - "/etc/profiles/per-user/g/bin"
+        - "/nix/var/nix/profiles/default/bin"
+        - "/run/current-system/sw/bin"
+...
